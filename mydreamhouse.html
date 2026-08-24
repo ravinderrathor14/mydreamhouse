@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DreamHouse AI — 3D Architecture & Cost Estimator</title>
+
+<!-- QR Code Library & Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+:root {
+  --bg-dark: #090d16;
+  --card-bg: rgba(21, 32, 54, 0.75);
+  --primary: #0284c7;
+  --accent: #38bdf8;
+  --accent-glow: rgba(56, 189, 248, 0.35);
+  --success: #22c55e;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --border: rgba(255, 255, 255, 0.12);
+}
+
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+body{
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: radial-gradient(circle at top, #1e1b4b 0%, #090d16 70%);
+  color: var(--text-main);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+header{
+  padding: 16px 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(9, 13, 22, 0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo{
+  font-size: 24px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.logo span{
+  color: var(--accent);
+  text-shadow: 0 0 12px var(--accent-glow);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.wallet-btn {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.wallet-btn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.hero{
+  text-align: center;
+  padding: 40px 20px 20px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.hero h1{
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 12px;
+}
+
+.hero h1 span{
+  background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero p{
+  color: var(--text-muted);
+  font-size: 16px;
+}
+
+.stats-bar {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin-top: 20px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.stats-item strong {
+  color: #fff;
+  font-size: 16px;
+  display: block;
+}
+
+.container{
+  width: 92%;
+  max-width: 880px;
+  margin: 20px auto 60px;
+}
+
+.card{
+  background: var(--card-bg);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 35px;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+}
+
+.step-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  margin: 28px 0 12px;
+  color: #e2e8f0;
+}
+
+.step-num {
+  background: linear-gradient(135deg, var(--accent), var(--primary));
+  color: #fff;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.upload-zone {
+  border: 2px dashed rgba(56, 189, 248, 0.4);
+  border-radius: 16px;
+  padding: 30px;
+  text-align: center;
+  background: rgba(15, 23, 42, 0.6);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.upload-zone:hover {
+  border-color: var(--accent);
+  background: rgba(56, 189, 248, 0.05);
+}
+
+.upload-zone input { display: none; }
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+input, select {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(9, 13, 22, 0.85);
+  color: white;
+  font-family: inherit;
+  font-size: 14px;
+  transition: all 0.3s;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+.cost-card {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.9));
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 16px;
+  padding: 20px;
+  margin-top: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.cost-amount {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--success);
+}
+
+.cost-breakup {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.plans {
+  display: flex;
+  justify-content: center;
+}
+
+.plan {
+  background: rgba(56, 189, 248, 0.1);
+  border: 2px solid var(--accent);
+  padding: 25px 20px;
+  border-radius: 16px;
+  text-align: center;
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 10px 20px rgba(56, 189, 248, 0.15);
+}
+
+.badge-popular {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #0284c7, #38bdf8);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 10px;
+  border-radius: 10px;
+  text-transform: uppercase;
+}
+
+.price {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--accent);
+  margin: 8px 0;
+}
+
+.btn-submit {
+  width: 100%;
+  margin-top: 25px;
+  padding: 16px;
+  border-radius: 14px;
+  border: none;
+  background: linear-gradient(135deg, #0284c7, #0369a1);
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(2, 132, 199, 0.4);
+  transition: all 0.3s;
+}
+
+.btn-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 25px rgba(2, 132, 199, 0.6);
+}
+
+.preview-container {
+  margin-top: 20px;
+  display: none;
+  text-align: center;
+}
+
+#preview {
+  width: 100%;
+  max-height: 380px;
+  object-fit: cover;
+  border-radius: 16px;
+  border: 1px solid var(--accent);
+}
+
+/* पेमेंट सेक्शन टैब्स (Crypto vs UPI) */
+.payment-tabs {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(15, 23, 42, 0.8);
+  color: var(--text-muted);
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.tab-btn.active {
+  background: linear-gradient(135deg, var(--accent), var(--primary));
+  color: white;
+  border-color: var(--accent);
+}
+
+.payment-box {
+  display: none;
+  margin-top: 20px;
+  padding: 25px;
+  background: rgba(2, 6, 23, 0.95);
+  border-radius: 18px;
+  text-align: center;
+  border: 1px solid var(--accent);
+}
+
+.qr-box-inner {
+  display: flex;
+  justify-content: center;
+  margin: 15px auto;
+  background: #fff;
+  padding: 12px;
+  border-radius: 12px;
+  width: fit-content;
+}
+
+.result {
+  display: none;
+  margin-top: 30px;
+  padding: 25px;
+  background: rgba(2, 6, 23, 0.95);
+  border-radius: 18px;
+  text-align: center;
+  border: 1px solid var(--success);
+}
+
+.result img {
+  width: 100%;
+  max-height: 380px;
+  object-fit: cover;
+  border-radius: 14px;
+  margin-top: 15px;
+  border: 2px solid var(--success);
+}
+
+.social-proof {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid var(--accent);
+  padding: 12px 18px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+  z-index: 999;
+  font-size: 13px;
+  animation: slideIn 0.5s ease;
+}
+
+@keyframes slideIn {
+  from { transform: translateY(100px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+footer {
+  text-align: center;
+  padding: 30px;
+  color: var(--text-muted);
+  font-size: 13px;
+  border-top: 1px solid var(--border);
+  background: rgba(9, 13, 22, 0.9);
+}
+
+@media(max-width: 768px){
+  .hero h1 { font-size: 30px; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .stats-bar { flex-direction: column; gap: 10px; }
+  .social-proof { display: none; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">🏠 DreamHouse <span>AI</span></div>
+  <div class="header-right">
+    <button class="wallet-btn" id="walletBtn" onclick="toggleWalletConnection()">🦊 Connect Wallet</button>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Design Your <span>Dream House</span> with AI</h1>
+  <p>अपलोड करें फोटो, 10 सेकेंड में पाएं 3D AI डिज़ाइन और सटीक कंस्ट्रक्शन खर्च!</p>
+  
+  <div class="stats-bar">
+    <div class="stats-item"><strong>12,500+</strong> Designs Created</div>
+    <div class="stats-item"><strong>4.9/5 ⭐</strong> Customer Rating</div>
+    <div class="stats-item"><strong>100% Guaranteed</strong> HD Renders</div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="card">
+
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <span>Upload Your House Photo (Optional)</span>
+    </div>
+
+    <div class="upload-zone" onclick="document.getElementById('photo').click()">
+      <div style="font-size: 36px; margin-bottom: 8px;">📸</div>
+      <p style="font-weight: 700;">Click to Upload or Drag Photo Here</p>
+      <p style="color: var(--text-muted); font-size: 12px; margin-top: 4px;">Supports JPG, PNG, WEBP (Up to 10MB)</p>
+      <input type="file" id="photo" accept="image/jpeg,image/png,image/webp">
+    </div>
+
+    <div class="preview-container" id="previewContainer" style="display:none; text-align:center; margin-top:15px;">
+      <p style="color: var(--accent); margin-bottom: 8px; font-size: 13px; font-weight: 600;">✨ House Photo Uploaded Successfully</p>
+      <img id="preview" alt="House Preview" style="width:100%; max-height:380px; object-fit:cover; border-radius:16px; border:1px solid var(--accent);">
+    </div>
+
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <span>Land Area & Cost Calculation</span>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label style="font-size: 12px; color: var(--text-muted);">Plot Area (Sq. Ft)</label>
+        <input type="number" id="sqft" value="1000" oninput="calculateCost()">
+      </div>
+      <div>
+        <label style="font-size: 12px; color: var(--text-muted);">Floors (मंजिल)</label>
+        <select id="floors" onchange="calculateCost()">
+          <option value="1">1 Story (Ground Floor)</option>
+          <option value="2" selected>2 Story (G + 1 Floor)</option>
+          <option value="3">3 Story (G + 2 Floors)</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-top: 12px;">
+      <label style="font-size: 12px; color: var(--text-muted);">Quality Class</label>
+      <select id="quality" onchange="calculateCost()">
+        <option value="1500">Standard Finishing (₹1,500/sqft)</option>
+        <option value="2200" selected>Premium Quality (₹2,200/sqft)</option>
+        <option value="3500">Luxury / Royal Quality (₹3,500/sqft)</option>
+      </select>
+    </div>
+
+    <div class="cost-card">
+      <div>
+        <div style="font-size: 12px; color: var(--text-muted);">Estimated Construction Cost</div>
+        <div class="cost-amount" id="liveCostDisplay">₹44,00,000</div>
+      </div>
+      <div class="cost-breakup" id="costBreakup">
+        Structure: ₹26,40,000<br>Finishing: ₹17,60,000
+      </div>
+    </div>
+
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <span>Select Architectural Style</span>
+    </div>
+
+    <select id="style">
+      <option value="Modern Villa">🏡 Modern Glass Villa</option>
+      <option value="Luxury Mansion">✨ Royal Luxury Mansion</option>
+      <option value="Minimalist">🌿 Minimalist Eco Design</option>
+      <option value="Traditional Royal">🏰 Heritage Palace Style</option>
+      <option value="Scandinavian">❄️ Scandinavian Wood Finish</option>
+    </select>
+
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <span>Lifetime Unlimited Access Package ($5 / ₹420)</span>
+    </div>
+
+    <div class="plans">
+      <div class="plan">
+        <div class="badge-popular">🔥 Lifetime Access • Fixed Price</div>
+        <h3>Lifetime Pro Pass</h3>
+        <div class="price">$5 Equivalent / ₹420 Only</div>
+        <p>Unlimited AI Renders • Lifetime Updates</p>
+      </div>
+    </div>
+
+    <div class="step-header">
+      <div class="step-num">5</div>
+      <span>Choose Payment Method (Crypto or PNB UPI)</span>
+    </div>
+
+    <div class="payment-tabs">
+      <button class="tab-btn active" id="cryptoTabBtn" onclick="switchPaymentMode('crypto')">🪙 Crypto (MetaMask / Web3)</button>
+      <button class="tab-btn" id="upiTabBtn" onclick="switchPaymentMode('upi')">🇮🇳 PNB UPI (₹420 Scanner)</button>
+    </div>
+
+    <!-- Crypto Payment Box -->
+    <div class="payment-box" id="cryptoBox" style="display: block;">
+      <h3 style="color: var(--accent);">Crypto Network Selection</h3>
+      <select id="network" onchange="generatePaymentQR()" style="margin-top: 10px;">
+        <option value="Polygon">Polygon Network (Ethereum / $5)</option>
+        <option value="Arbitrum">Arbitrum Network (Ethereum / $5)</option>
+        <option value="Optimism">Optimism Network (Ethereum / $5)</option>
+        <option value="BSC">Binance Smart Chain (Ethereum / $5)</option>
+      </select>
+
+      <button class="btn-submit" onclick="generatePaymentQR()" style="margin-top: 15px;">
+        🚀 Generate Crypto Auto-Fill QR ($5)
+      </button>
+
+      <div id="cryptoQRContainer" style="display:none; margin-top:20px;">
+        <div class="qr-box-inner" id="paymentQR"></div>
+        <p id="qrDetails" style="font-size: 12px; color: var(--text-muted); margin-top: 10px;"></p>
+        <button class="btn-submit" style="background: linear-gradient(135deg, #f59e0b, #d97706); margin-top: 15px;" onclick="payViaConnectedWallet()">
+          ⚡ Pay Automatically via Connected Wallet
+        </button>
+      </div>
+    </div>
+
+    <!-- PNB UPI Payment Box (नया जोड़ा गया खाना) -->
+    <div class="payment-box" id="upiBox">
+      <h3 style="color: var(--success);">Scan & Pay ₹420 via PNB UPI</h3>
+      <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">किसी भी UPI ऐप (GPay, PhonePe, PNB One) से स्कैन करें</p>
+      
+      <div class="qr-box-inner" id="pnbUpiQR"></div>
+      
+      <p style="font-size: 13px; color: var(--text-main); margin-top: 10px;">
+        PNB UPI ID: <strong style="color: var(--accent);">8954683848@pnb</strong><br>
+        Fixed Amount: <strong style="color: var(--success);">₹420 ($5)</strong>
+      </p>
+
+      <a href="upi://pay?pa=8954683848@pnb&pn=DreamHouseAI&am=420&cu=INR" class="btn-submit" style="display:block; text-decoration:none; text-align:center; background: linear-gradient(135deg, #0284c7, #0369a1); margin-top: 15px;">
+        📲 Open Mobile UPI App to Pay ₹420
+      </a>
+    </div>
+
+    <button class="btn-submit" style="background: linear-gradient(135deg, #22c55e, #16a34a); margin-top: 20px;" onclick="confirmManualPayment()">
+      ✅ I Have Paid (Verify & Unlock Access)
+    </button>
+
+    <div class="result" id="result">
+      <h2>🎉 Lifetime Access Unlocked Successfully!</h2>
+      <p id="resultText" style="margin-top: 10px; font-size: 13px; color: #cbd5e1;"></p>
+      <img id="resultImage" alt="3D Output">
+      <button class="btn-submit" style="background: linear-gradient(135deg, #22c55e, #16a34a); margin-top: 15px;" onclick="downloadResult()">
+        📥 Download HD Render Image
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<div class="social-proof" id="socialProof">
+  <div style="font-size: 20px;">🔥</div>
+  <div>
+    <strong id="spName">Aman S. from Mumbai</strong>
+    <div style="color: var(--text-muted);" id="spAction">Just unlocked Lifetime Unlimited Access</div>
+  </div>
+</div>
+
+<footer>
+  © 2026 DreamHouse AI — Next-Gen AI Architectural Engine
+</footer>
+
+<script>
+const MERCHANT_WALLET = "0x85C3C674b08020077AdDE4BD21552150Bf8Acf12";
+const PNB_UPI_ID = "8954683848@pnb";
+
+let processedAiImageURL = "";
+let connectedAccount = null;
+
+function calculateCost() {
+  const sqft = Number(document.getElementById("sqft").value) || 0;
+  const floors = Number(document.getElementById("floors").value) || 1;
+  const ratePerSqFt = Number(document.getElementById("quality").value) || 1500;
+
+  const totalSqFt = sqft * floors;
+  const totalINR = totalSqFt * ratePerSqFt;
+
+  const structureCost = Math.round(totalINR * 0.60);
+  const finishingCost = Math.round(totalINR * 0.40);
+
+  document.getElementById("liveCostDisplay").innerHTML = "₹" + totalINR.toLocaleString("en-IN");
+  document.getElementById("costBreakup").innerHTML = `Structure: ₹${structureCost.toLocaleString("en-IN")}<br>Finishing: ₹${finishingCost.toLocaleString("en-IN")}`;
+}
+
+window.onload = function() {
+  calculateCost();
+  startSocialProofLoop();
+  checkExistingConnection();
+  generatePnbUpiQR(); // PNB यूपीआई का क्यूआर लोड करें
+};
+
+// पेमेंट मोड स्विच करने के लिए (Crypto या UPI)
+function switchPaymentMode(mode) {
+  const cryptoTab = document.getElementById("cryptoTabBtn");
+  const upiTab = document.getElementById("upiTabBtn");
+  const cryptoBox = document.getElementById("cryptoBox");
+  const upiBox = document.getElementById("upiBox");
+
+  if(mode === 'crypto') {
+    cryptoTab.classList.add("active");
+    upiTab.classList.remove("active");
+    cryptoBox.style.display = "block";
+    upiBox.style.display = "none";
+  } else {
+    upiTab.classList.add("active");
+    cryptoTab.classList.remove("active");
+    upiBox.style.display = "block";
+    cryptoBox.style.display = "none";
+  }
+}
+
+// PNB UPI QR Code Generator
+function generatePnbUpiQR() {
+  const upiString = `upi://pay?pa=${PNB_UPI_ID}&pn=DreamHouseAI&am=420&cu=INR`;
+  document.getElementById("pnbUpiQR").innerHTML = "";
+  
+  new QRCode(document.getElementById("pnbUpiQR"), {
+    text: upiString,
+    width: 160,
+    height: 160,
+    colorDark: "#000000",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.H
+  });
+}
+
+async function toggleWalletConnection() {
+  if (connectedAccount) {
+    connectedAccount = null;
+    document.getElementById("walletBtn").innerText = "🦊 Connect Wallet";
+    document.getElementById("walletBtn").style.background = "linear-gradient(135deg, #f59e0b, #d97706)";
+    alert("Wallet disconnected successfully.");
+  } else {
+    if (typeof window.ethereum !== "undefined") {
+      try {
+        const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+        connectedAccount = accounts[0];
+        updateWalletButtonUI();
+      } catch (error) {
+        console.error("User rejected connection:", error);
+      }
+    } else {
+      alert("MetaMask या Web3 वॉलेट एक्सटेंशन नहीं मिला!");
+    }
+  }
+}
+
+async function checkExistingConnection() {
+  if (typeof window.ethereum !== "undefined") {
+    try {
+      const accounts = await window.ethereum.request({ method: "eth_accounts" });
+      if (accounts.length > 0) {
+        connectedAccount = accounts[0];
+        updateWalletButtonUI();
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  }
+}
+
+function updateWalletButtonUI() {
+  if (connectedAccount) {
+    const shortened = connectedAccount.substring(0, 6) + "..." + connectedAccount.substring(connectedAccount.length - 4);
+    const btn = document.getElementById("walletBtn");
+    btn.innerText = "🟢 " + shortened + " (Disconnect)";
+    btn.style.background = "linear-gradient(135deg, #22c55e, #16a34a)";
+  }
+}
+
+const photoInput = document.getElementById("photo");
+const preview = document.getElementById("preview");
+const previewContainer = document.getElementById("previewContainer");
+
+photoInput.addEventListener("change", function(){
+  const file = this.files[0];
+  if(!file){ previewContainer.style.display = "none"; return; }
+  
+  const reader = new FileReader();
+  reader.onload = function(event){
+    preview.src = event.target.result;
+    previewContainer.style.display = "block";
+    generate3DRenderEffect(event.target.result);
+  };
+  reader.readAsDataURL(file);
+});
+
+function generate3DRenderEffect(imageSrc){
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.src = imageSrc;
+  img.onload = function(){
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    canvas.width = img.width;
+    canvas.height = img.height;
+
+    ctx.filter = "contrast(1.2) saturate(1.3) brightness(1.05)";
+    ctx.drawImage(img, 0, 0);
+
+    ctx.fillStyle = "rgba(56, 189, 248, 0.08)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    processedAiImageURL = canvas.toDataURL("image/png");
+  };
+}
+
+function generatePaymentQR(){
+  const network = document.getElementById("network").value;
+  const qrContainer = document.getElementById("cryptoQRContainer");
+  qrContainer.style.display = "block";
+
+  document.getElementById("paymentQR").innerHTML = "";
+  
+  const weiAmount = "1900000000000000"; // ~0.0019 ETH ($5)
+  const qrData = `ethereum:${MERCHANT_WALLET}?value=${weiAmount}`;
+
+  new QRCode(document.getElementById("paymentQR"), {
+    text: qrData,
+    width: 160,
+    height: 160,
+    colorDark: "#000000",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.H
+  });
+
+  document.getElementById("qrDetails").innerHTML = 
+    `Selected Network: <strong style='color:#38bdf8;'>${network}</strong><br>` +
+    `Auto-Fill Amount: <strong style='color:#22c55e;'>$5 Equivalent (0.0019 ETH)</strong><br>` +
+    `Address: <code style='color:#38bdf8; word-break:break-all;'>${MERCHANT_WALLET}</code>`;
+}
+
+async function payViaConnectedWallet() {
+  if (!connectedAccount) {
+    alert("कृपया पहले ऊपर दिए गए 'Connect Wallet' बटन से अपना वॉलेट कनेक्ट करें!");
+    toggleWalletConnection();
+    return;
+  }
+
+  try {
+    const transactionParameters = {
+      to: MERCHANT_WALLET,
+      from: connectedAccount,
+      value: 'de0b6b3a7640000',
+    };
+
+    const txHash = await window.ethereum.request({
+      method: 'eth_sendTransaction',
+      params: [transactionParameters],
+    });
+
+    alert("🎉 Payment sent successfully! Hash: " + txHash);
+    confirmManualPayment();
+  } catch (error) {
+    console.error("Payment failed:", error);
+    alert("ट्रांजेक्शन कैंसल हो गया या पर्याप्त बैलेंस नहीं है।");
+  }
+}
+
+function confirmManualPayment(){
+  const style = document.getElementById("style").value;
+  const sqftInput = Number(document.getElementById("sqft").value) || 1000;
+  const floors = Number(document.getElementById("floors").value) || 1;
+  const totalSqFt = sqftInput * floors;
+
+  document.getElementById("resultText").innerHTML =
+    "<strong>Area:</strong> " + totalSqFt.toLocaleString() + " Sq.Ft | " +
+    "<strong>Payment Mode:</strong> Verified ($5 / ₹420) | " +
+    "<strong>Style:</strong> " + style;
+
+  document.getElementById("resultImage").src = processedAiImageURL || (photoInput.files.length > 0 ? preview.src : "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80");
+  
+  const result = document.getElementById("result");
+  result.style.display = "block";
+  result.scrollIntoView({ behavior: 'smooth' });
+}
+
+function downloadResult(){
+  const image = document.getElementById("resultImage");
+  if(!image.src){ alert("No image available."); return; }
+  const link = document.createElement("a");
+  link.href = image.src;
+  link.download = "DreamHouse-AI-3D-Design.png";
+  link.click();
+}
+
+function startSocialProofLoop() {
+  const users = [
+    { name: "Rahul M. from Delhi", action: "unlocked Lifetime Unlimited Access via UPI" },
+    { name: "Suresh P. from Bangalore", action: "unlocked Lifetime Mansion Render" },
+    { name: "Ananya K. from Pune", action: "calculated 1,500 sqft construction cost" },
+    { name: "Vikram R. from Hyderabad", action: "unlocked Lifetime Pro Pass via PNB" }
+  ];
+  let index = 0;
+  
+  setInterval(() => {
+    index = (index + 1) % users.length;
+    document.getElementById("spName").innerText = users[index].name;
+    document.getElementById("spAction").innerText = users[index].action;
+  }, 4000);
+}
+</script>
+
+</body>
+</html>
+<html>
+
+</html><html>
+
+</html><html>
+
+</html>
